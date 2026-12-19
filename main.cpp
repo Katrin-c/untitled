@@ -97,37 +97,43 @@ Node* createNode(int value)
 // Двойной указатель нужен, чтобы обнулить исходный g.head после удаления элементов. Если передать обычный указатель, функция изменит только его копию, а сам g.head продолжит указывать на удалённую память.
 void clearList(Node** head)
 {
-    //Реализовать самостоятельно
-    Node* current = *head;
-        while (current != nullptr)
-        {
-            Node* temp = current;
-            current = current->next;
-            delete temp;
-        }
-        *head = nullptr;
+    // Пока список не пустой
+    while (*head != NULL)
+    {
+        // Сохраняем адрес первого элемента
+        Node* temp = *head;
+        // Перемещаем начало списка на следующий элемент
+        *head = (*head)->next;
+        // Освобождаем память удаляемого элемента
+        free(temp);
+    }
 }
-
 //Создание списка из массива
-void buildListFromArray(Node** head, int *mas, int size)
+void buildListFromArray(Node** head, int* mas, int size)
 {
+    // Очищаем предыдущий список
     clearList(head);
-        Node* tail = nullptr;
-        for (int i = 0; i < size; i++)
+    // Указатель на последний элемент списка
+    Node* tail = NULL;
+    // Перебираем все элементы массива
+    for (int i = 0; i < size; i++)
+    {
+        // Создаём новый узел со значением из массива
+        Node* newNode = createNode(mas[i]);
+        // Если список пустой, новый узел становится первым
+        if (*head == NULL)
         {
-            Node* newNode = createNode(mas[i]);
-            if (*head == nullptr)
-            {
-                *head = newNode;
-            }
-            else
-            {
-                tail->next = newNode;
-            }
-            tail = newNode;
+            *head = newNode;
         }
+        else
+        {
+            // Добавляем новый узел после последнего элемента
+            tail->next = newNode;
+        }
+        // Обновляем указатель на последний элемент
+        tail = newNode;
+    }
 }
-
 
 int findMax(Node* head)
 {
@@ -141,58 +147,114 @@ int findMax(Node* head)
 // ============================================================
 //                     Генерация данных
 // ============================================================
+// Создание массива с заданным типом данных
 int* createArray(int size, int minVal, int maxVal, int type)
 {
+    // Проверяем размер массива
     if (size <= 0)
-        return nullptr;
+        return NULL;
+    // Меняем границы местами, если минимум больше максимума
     if (minVal > maxVal)
-        std::swap(minVal, maxVal);
-    int* arr = new int[size];
+    {
+        int temp = minVal;
+        minVal = maxVal;
+        maxVal = temp;
+    }
+    // Выделяем память для массива
+    int* arr = (int*)malloc(size * sizeof(int));
+    // Проверяем, удалось ли выделить память
+    if (arr == NULL)
+        return NULL;
+    // Заполняем массив случайными числами из заданного диапазона
     for (int i = 0; i < size; i++)
         arr[i] = QRandomGenerator::global()->bounded(minVal, maxVal + 1);
+    // Генерация массива, отсортированного по убыванию
     if (type == 1)
     {
-        std::sort(arr, arr + size);
-        std::reverse(arr, arr + size);
+        // Сортируем массив по возрастанию методом пузырька
+        for (int i = 0; i < size - 1; i++)
+        {
+            for (int j = 0; j < size - 1 - i; j++)
+            {
+                if (arr[j] > arr[j + 1])
+                {
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+        // Разворачиваем массив для получения порядка убывания
+        for (int i = 0; i < size / 2; i++)
+        {
+            int temp = arr[i];
+            arr[i] = arr[size - 1 - i];
+            arr[size - 1 - i] = temp;
+        }
     }
+    // Генерация почти отсортированного массива
     else if (type == 2)
     {
-        std::sort(arr, arr + size);
+        // Сначала сортируем массив по возрастанию
+        for (int i = 0; i < size - 1; i++)
+        {
+            for (int j = 0; j < size - 1 - i; j++)
+            {
+                if (arr[j] > arr[j + 1])
+                {
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+        // Определяем количество случайных перестановок
         int changes = size / 10;
+        // Для массива больше одного элемента выполняем хотя бы одну перестановку
         if (changes < 1 && size > 1)
             changes = 1;
-
+        // Выполняем случайные обмены элементов
         for (int i = 0; i < changes; i++)
         {
             int a = QRandomGenerator::global()->bounded(size);
             int b = QRandomGenerator::global()->bounded(size);
-            std::swap(arr[a], arr[b]);
+
+            int temp = arr[a];
+            arr[a] = arr[b];
+            arr[b] = temp;
         }
     }
+    // Генерация массива с небольшим количеством различных значений
     else if (type == 3)
     {
+        // Создаём массив из трёх случайных значений
         int values[3];
         for (int i = 0; i < 3; i++)
             values[i] = QRandomGenerator::global()->bounded(minVal, maxVal + 1);
+        // Заполняем основной массив случайными значениями из массива values
         for (int i = 0; i < size; i++)
             arr[i] = values[QRandomGenerator::global()->bounded(3)];
     }
+    // Возвращаем указатель на созданный массив
     return arr;
 }
-
 //!!!!Нужно сгенерировать данные , что бы увидеть результат!!!.
 void generateNewData()
 {
     //Тут задается общее количество переменных. и генерируются данные
     const int SIZE = 16;
-    int* arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
-    buildListFromArray(&(g.head), arr, SIZE);
-    delete[] arr;
-    g.size = SIZE;
-    g.maxValue = findMax(g.head);
-    if (g.maxValue < 1)
-        g.maxValue = 1;
-}
+    // Создаём массив со случайными данными
+        int* arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+        // Создаём связный список из массива
+        buildListFromArray(&g.head, arr, SIZE);
+        // Инициализация состояния g
+        g.size = SIZE;
+        g.maxValue = findMax(g.head);
+        if (g.maxValue < 1)
+            g.maxValue = 1;
+        // Освобождаем память массива
+        free(arr);
+    }
 
 // ============================================================
 void resetAlgorithmState()
@@ -292,70 +354,95 @@ bool stepBubble()
 }
 
 // -------------------- Selection Sort (сортировка выбором) -----------------
-bool someSort()
+// Выполнение сортировки выбором с визуализацией
+int someSort()
 {
+    // Если список пустой или содержит меньше двух элементов, сортировка не нужна
     if (!g.head || g.size < 2)
-        return true;
+        return 1;
+    // Фаза перемещения: поиск минимального элемента
     if (g.phase == PhaseMove)
     {
+        // Начало нового прохода сортировки
         if (!g.innerStarted)
         {
+            // Проверяем, есть ли элементы для сравнения
             if (!g.iNode || !g.iNode->next)
-                return true;
-
+                return 1;
+            // Считаем текущий элемент минимальным
             g.minNode = g.iNode;
+            // Начинаем поиск минимального элемента со следующего узла
             g.jNode = g.iNode->next;
+            // Отмечаем начало поиска минимального элемента
             g.innerStarted = true;
-            return false;
+            return 0;
         }
+        // Запускаем визуальное выделение сравниваемых элементов
         if (g.jNode)
         {
             startBlink(g.minNode, g.jNode);
-            return false;
+            return 0;
         }
+        // Если найденный минимум находится не на текущей позиции, подготавливаем обмен
         if (g.minNode != g.iNode)
         {
             g.swapPending = true;
             startBlink(g.iNode, g.minNode);
-            return false;
+            return 0;
         }
+        // Переходим к следующему элементу списка
         g.iNode = g.iNode->next;
-        g.jNode = nullptr;
-        g.minNode = nullptr;
+        // Сбрасываем указатели и состояние поиска для нового прохода
+        g.jNode = NULL;
+        g.minNode = NULL;
         g.innerStarted = false;
+        // Проверяем, остались ли элементы для сортировки
         if (!g.iNode || !g.iNode->next)
-            return true;
-        return false;
+            return 1;
+
+        return 0;
     }
+    // Фаза действия: сравнение элементов или их обмен
     if (g.phase == PhaseAction)
     {
+        // Если найден минимальный элемент, меняем его местами с текущим
         if (g.swapPending)
         {
-            std::swap(g.iNode->value, g.minNode->value);
+            int temp = g.iNode->value;
+            g.iNode->value = g.minNode->value;
+            g.minNode->value = temp;
+            // Увеличиваем счётчик обменов
             g.swaps++;
+            // Сбрасываем состояние после обмена
             g.swapPending = false;
             g.iNode = g.iNode->next;
-            g.jNode = nullptr;
-            g.minNode = nullptr;
+            g.jNode = NULL;
+            g.minNode = NULL;
             g.innerStarted = false;
-            g.comparing1 = nullptr;
-            g.comparing2 = nullptr;
+            g.comparing1 = NULL;
+            g.comparing2 = NULL;
+            // Возвращаемся к фазе перемещения
             g.phase = PhaseMove;
+            // Проверяем, закончилась ли сортировка
             if (!g.iNode || !g.iNode->next)
-                return true;
-
-            return false;
+                return 1;
+            return 0;
         }
+        // Увеличиваем счётчик сравнений
         g.comparisons++;
+        // Если текущий проверяемый элемент меньше найденного минимума, обновляем минимум
         if (g.jNode->value < g.minNode->value)
             g.minNode = g.jNode;
+        // Переходим к следующему элементу списка
         g.jNode = g.jNode->next;
-        g.comparing1 = nullptr;
-        g.comparing2 = nullptr;
+        // Сбрасываем указатели сравниваемых элементов
+        g.comparing1 = NULL;
+        g.comparing2 = NULL;
+        // Возвращаемся к фазе перемещения
         g.phase = PhaseMove;
-        return false;
+        return 0;
     }
-    return false;
+    return 0;
 }
 
 // ============================================================
