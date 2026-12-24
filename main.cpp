@@ -216,8 +216,8 @@ int* createArray(int size, int minVal, int maxVal, int type)
         // Выполняем случайные обмены элементов
         for (int i = 0; i < changes; i++)
         {
-            int a = QRandomGenerator::global()->bounded(size);
-            int b = QRandomGenerator::global()->bounded(size);
+            int a = rand() % size;
+            int b = rand() % size;
 
             int temp = arr[a];
             arr[a] = arr[b];
