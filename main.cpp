@@ -24,6 +24,8 @@
 #include <QRandomGenerator>
 #include <algorithm>
 #include <vector>
+#include <stdlib.h>
+#include <time.h>
 
 // ============================================================
 struct Node {
@@ -151,12 +153,14 @@ int findMax(Node* head)
 int* createArray(int size, int minVal, int maxVal, int type)
 {
     // Проверяем размер массива
+    int i, j;
+    int temp;
     if (size <= 0)
         return NULL;
     // Меняем границы местами, если минимум больше максимума
     if (minVal > maxVal)
     {
-        int temp = minVal;
+        temp = minVal;
         minVal = maxVal;
         maxVal = temp;
     }
@@ -165,77 +169,64 @@ int* createArray(int size, int minVal, int maxVal, int type)
     // Проверяем, удалось ли выделить память
     if (arr == NULL)
         return NULL;
-    // Заполняем массив случайными числами из заданного диапазона
-    for (int i = 0; i < size; i++)
-        arr[i] = QRandomGenerator::global()->bounded(minVal, maxVal + 1);
-    // Генерация массива, отсортированного по убыванию
+    // Заполнение случайными числами
+    for (i = 0; i < size; i++)
+        arr[i] = minVal + rand() % (maxVal - minVal + 1);
+    // Обратный порядок
     if (type == 1)
     {
-        // Сортируем массив по возрастанию методом пузырька
-        for (int i = 0; i < size - 1; i++)
+        for (i = 0; i < size - 1; i++)
         {
-            for (int j = 0; j < size - 1 - i; j++)
+            for (j = 0; j < size - 1 - i; j++)
             {
-                if (arr[j] > arr[j + 1])
+                if (arr[j] < arr[j + 1])
                 {
-                    int temp = arr[j];
+                    temp = arr[j];
                     arr[j] = arr[j + 1];
                     arr[j + 1] = temp;
                 }
             }
-        }
-        // Разворачиваем массив для получения порядка убывания
-        for (int i = 0; i < size / 2; i++)
-        {
-            int temp = arr[i];
-            arr[i] = arr[size - 1 - i];
-            arr[size - 1 - i] = temp;
         }
     }
-    // Генерация почти отсортированного массива
+    // Почти отсортированный массив
     else if (type == 2)
     {
-        // Сначала сортируем массив по возрастанию
-        for (int i = 0; i < size - 1; i++)
+        for (i = 0; i < size - 1; i++)
         {
-            for (int j = 0; j < size - 1 - i; j++)
+            for (j = 0; j < size - 1 - i; j++)
             {
                 if (arr[j] > arr[j + 1])
                 {
-                    int temp = arr[j];
+                    temp = arr[j];
                     arr[j] = arr[j + 1];
                     arr[j + 1] = temp;
                 }
             }
         }
-        // Определяем количество случайных перестановок
         int changes = size / 10;
-        // Для массива больше одного элемента выполняем хотя бы одну перестановку
         if (changes < 1 && size > 1)
             changes = 1;
-        // Выполняем случайные обмены элементов
-        for (int i = 0; i < changes; i++)
+        for (i = 0; i < changes; i++)
         {
             int a = rand() % size;
             int b = rand() % size;
 
-            int temp = arr[a];
+            temp = arr[a];
             arr[a] = arr[b];
             arr[b] = temp;
         }
     }
-    // Генерация массива с небольшим количеством различных значений
+    // Мало уникальных значений
     else if (type == 3)
     {
-        // Создаём массив из трёх случайных значений
         int values[3];
-        for (int i = 0; i < 3; i++)
-            values[i] = QRandomGenerator::global()->bounded(minVal, maxVal + 1);
-        // Заполняем основной массив случайными значениями из массива values
-        for (int i = 0; i < size; i++)
-            arr[i] = values[QRandomGenerator::global()->bounded(3)];
+
+        for (i = 0; i < 3; i++)
+            values[i] = minVal + rand() % (maxVal - minVal + 1);
+
+        for (i = 0; i < size; i++)
+            arr[i] = values[rand() % 3];
     }
-    // Возвращаем указатель на созданный массив
     return arr;
 }
 //!!!!Нужно сгенерировать данные , что бы увидеть результат!!!.
@@ -245,6 +236,8 @@ void generateNewData()
     const int SIZE = 16;
     // Создаём массив со случайными данными
         int* arr = createArray(SIZE, g.genMin, g.genMax, g.arrayType);
+        if (arr == NULL)
+            return;
         // Создаём связный список из массива
         buildListFromArray(&g.head, arr, SIZE);
         // Инициализация состояния g
